@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# 运行时生成的文件（含敏感信息）
+kugou_session.json
+quality.json
+search_cache.json
+qrcode.png
+
+# 下载的文件
+downloads/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
