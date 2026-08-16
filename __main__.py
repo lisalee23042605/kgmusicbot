@@ -17,14 +17,14 @@
   h   = 本次下载 Hi-Res 无损 FLAC
 
 音质:
-  h   = Hi-Res 无损 FLAC (上传 gofile 发链接)
+  h   = 高品质 (Hi-Res→无损FLAC→MP3自动降级，FLAC上传gofile发链接)
   l   = MP3 128kbps (直接发钉钉)
   默认 = l (MP3)
 
 输出格式 (下载成功时最后一行):
   FILE|文件路径|文件名|歌曲名|歌手|歌词状态|音质|gofile链接
   - 歌词状态: (已内嵌) 或 lrc文件路径 或 空
-  - gofile链接: 仅 Hi-Res 时有值
+  - gofile链接: 仅 FLAC/无损格式时有值
 """
 import sys
 import os
@@ -210,13 +210,19 @@ def do_download(song, quality, embed=False):
         song_name = song["name"]
         artist = song["artist"]
 
-    # 高品质用 res_hash
+    # 高品质：Hi-Res → 降级无损 → 降级MP3
     dl_hash = song["hash"]
-    if quality == "high" and info.get("res_hash"):
-        dl_hash = info["res_hash"]
+    q = quality
+    if quality == "high":
+        if info.get("res_hash"):
+            dl_hash = info["res_hash"]
+        elif info.get("sq_hash"):
+            dl_hash = info["sq_hash"]
+            q = "lossless"
+        # 都没有则保持原hash，用high质量请求（可能返回MP3）
 
     try:
-        dl_info = fetch_song_url(state, dl_hash, album_id, album_audio_id, quality)
+        dl_info = fetch_song_url(state, dl_hash, album_id, album_audio_id, q)
     except Exception as e:
         print(f"❌ 获取下载链接失败: {e}")
         return
@@ -267,10 +273,11 @@ def do_download(song, quality, embed=False):
     except Exception:
         pass
 
-    # Hi-Res: 上传 gofile 发链接; MP3: 直接发文件
+    # 高品质（Hi-Res/FLAC）→ gofile；MP3 → 直接发钉钉
     gofile_link = ""
-    q_label = "Hi-Res" if quality == "high" else "MP3"
-    if quality == "high":
+    is_high_quality = (quality == "high")
+    q_label = "高品质" if is_high_quality else "MP3"
+    if is_high_quality and ext in (".flac", ".ape", ".wav"):
         try:
             gofile_link = upload_gofile(filepath, filename)
         except Exception as e:

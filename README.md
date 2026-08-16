@@ -1,6 +1,6 @@
 # Kugou Concept Music Downloader
 
-基于酷狗概念版（Kugou Concept）API 的音乐搜索、下载工具。支持扫码登录、Hi-Res 无损下载、歌词/封面内嵌、Gofile 大文件分享。
+基于酷狗概念版（Kugou Concept）API 的音乐搜索、下载工具。支持扫码登录、高品质无损下载、歌词/封面内嵌、Gofile 大文件分享。
 
 > 加密/签名逻辑参考了 [MusicBot-Go](https://github.com/liuran001/MusicBot-Go)，用 Python 重新实现。
 
@@ -8,12 +8,12 @@
 
 - 🔍 **搜索** — 按关键词搜索酷狗音乐
 - 📱 **扫码登录** — 酷狗概念版 APP 扫码，支持 Token 持久化
-- 🎵 **多音质下载** — MP3 128kbps / Hi-Res FLAC 无损
+- 🎵 **多音质下载** — MP3 128kbps / 高品质自动降级（Hi-Res → 无损FLAC → MP3）
 - 📝 **歌词** — 自动下载 LRC 歌词，支持内嵌到音频文件
 - 🖼️ **封面** — 自动获取专辑封面并内嵌
-- ☁️ **Gofile 分享** — Hi-Res FLAC 上传 Gofile 生成下载链接
+- ☁️ **Gofile 分享** — FLAC/无损格式自动上传 Gofile 生成下载链接
 - 💾 **缓存** — 已下载文件自动跳过，避免重复下载
-- 🔀 **默认音质切换** — MP3 / Hi-Res 随时切换
+- 🔀 **默认音质切换** — 高品质 / MP3 随时切换
 
 ## 📦 安装
 
@@ -55,23 +55,23 @@ python3 -m kugou_music search "晴天"
 ```bash
 python3 -m kugou_music pick 1           # 下载第1首（默认音质）
 python3 -m kugou_music pick 1 m         # 歌词内嵌
-python3 -m kugou_music pick 1 h         # Hi-Res 无损
-python3 -m kugou_music pick 1 h m       # Hi-Res + 歌词内嵌
+python3 -m kugou_music pick 1 h         # 高品质（Hi-Res→无损→MP3 自动降级）
+python3 -m kugou_music pick 1 h m       # 高品质 + 歌词内嵌
 ```
 
 **搜索 + 直接下载第一首：**
 ```bash
 python3 -m kugou_music fast "稻香"       # 默认音质
 python3 -m kugou_music fast "稻香" m     # 歌词内嵌
-python3 -m kugou_music fast "稻香" h     # Hi-Res 无损
-python3 -m kugou_music fast "稻香" h m   # Hi-Res + 歌词内嵌
+python3 -m kugou_music fast "稻香" h     # 高品质（Hi-Res→无损→MP3 自动降级）
+python3 -m kugou_music fast "稻香" h m   # 高品质 + 歌词内嵌
 ```
 
 ### 4. 切换默认音质
 
 ```bash
 python3 -m kugou_music quality l        # 默认 MP3 128kbps
-python3 -m kugou_music quality h        # 默认 Hi-Res 无损
+python3 -m kugou_music quality h        # 默认高品质
 python3 -m kugou_music quality          # 查看当前默认
 ```
 
@@ -80,14 +80,16 @@ python3 -m kugou_music quality          # 查看当前默认
 | 参数 | 说明 |
 |:---:|:---|
 | `m` | 歌词内嵌到音频文件（不加则存为独立 .lrc 文件） |
-| `h` | 本次下载 Hi-Res 无损 FLAC（覆盖默认音质） |
+| `h` | 高品质下载：Hi-Res → 无损FLAC → MP3 自动降级，最优先可用音质 |
 
-## 📊 音质对比
+## 📊 音质说明
 
 | 音质 | 参数 | 格式 | 大小（约） | 分发方式 |
 |:---:|:---:|:---:|:---:|:---:|
-| 标准 | `128` | MP3 | 4 MB | 直接发送 |
-| Hi-Res | `high` | FLAC | 50-115 MB | 上传 Gofile 发链接 |
+| 标准 | `128` | MP3 | 3-5 MB | 直接发送 |
+| 高品质 | `high` | FLAC/MP3 | 25-115 MB | FLAC→Gofile，MP3→直接发送 |
+
+> 高品质模式自动三级降级：优先 Hi-Res（res_hash），无则降级无损 FLAC（sq_hash），再无则使用 MP3。输出统一标记为「高品质」，无需关心具体来源。
 
 > 封面始终自动内嵌。歌词根据 `m` 参数决定内嵌或独立文件。
 
@@ -96,7 +98,7 @@ python3 -m kugou_music quality          # 查看当前默认
 ```
 kugou-music-release/
 ├── __init__.py          # 包标识
-├── __main__.py          # CLI 入口，命令解析
+├── __main__.py          # CLI 入口，命令解析（含降级逻辑）
 ├── kugou_crypto.py      # 酷狗概念版加密/签名（AES-CBC, RSA, MD5 签名）
 ├── kugou_client.py      # 酷狗客户端（搜索、登录、下载、歌词、封面）
 ├── requirements.txt     # Python 依赖
